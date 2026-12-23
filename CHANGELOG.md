@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Snapshots are named after the site and the camera ("Site - Camera 2026-12-23 07.00.43"), for every system type. The site is left out when the camera name already contains it.
 - Reolink UID live tiles share one relay per recorder. Live view can start independently of the optional Reolink playback library, which now pauses retries after a crash.
 - DW Spectrum live view handles missing or malformed server endpoints.
 - UniVMS checks the official GitHub release feed automatically. Windows installer builds download updates in the background and install on quit or restart. Portable and Linux builds offer download links.
