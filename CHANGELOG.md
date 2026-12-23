@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Snapshots are named after the site and the camera ("Site - Camera 2026-12-23 07.00.43"), for every system type. The site is left out when the camera name already contains it.
+## 1.6.1 - 2026-12-23
 
+- Snapshots are named after the site and the camera ("Site - Camera 2026-12-23 07.00.43"), for every system type. The site is left out when the camera name already contains it.
 ## 1.6.0 - 2026-11-24
 
 - Reolink UID live tiles share one relay per recorder. Live view can start independently of the optional Reolink playback library, which now pauses retries after a crash.
