@@ -204,7 +204,7 @@ async function run(ctx, win, app) {
     await sleep(1500);
     const snaps = fs.readdirSync(snapDir);
     results.snapshotName = snaps.join(',') || await js(`[...document.querySelectorAll('#toast-root *')].map((x) => x.textContent).pop() || ''`);
-    results.snapshotFlat = snaps.length === 1 && /^Test Pattern \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.(png|jpg)$/.test(snaps[0]) && fs.statSync(path.join(snapDir, snaps[0])).isFile();
+    results.snapshotFlat = snaps.length === 1 && /^Mock NVR - Test Pattern \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.(png|jpg)$/.test(snaps[0]) && fs.statSync(path.join(snapDir, snaps[0])).isFile();
   } catch (e) {
     results.error = e.message;
   } finally {

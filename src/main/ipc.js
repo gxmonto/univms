@@ -44,11 +44,14 @@ function register(ctx) {
     };
   };
 
-  // Snapshots go straight into the snapshot folder (no per-site subfolder), named like DW: "<camera> <YYYY-MM-DD> <HH.MM.SS>"
-  // (time = the frame's time: now for live, the recorded time in playback)
-  const snapFile = (cam, ms, ext, suffix = '') => {
+  // Snapshots go straight into the snapshot folder (no per-site subfolder), named "<site> - <camera> <YYYY-MM-DD> <HH.MM.SS>"
+  // (site = device name, left out when the camera name already contains it, e.g. DW cameras named after the site;
+  // time = the frame's time: now for live, the recorded time in playback)
+  const snapFile = (cam, ms, ext, suffix = '', dev) => {
     const d = new Date(ms || Date.now()), p = (n) => String(n).padStart(2, '0');
-    const name = String(cam.name || 'camera').replace(/[<>:"/\\|?*\x00-\x1f]+/g, '_').trim().slice(0, 80) || 'camera';
+    const camName = String(cam.name || 'camera').trim(), site = String((dev && dev.name) || '').trim();
+    const full = site && !camName.toLowerCase().includes(site.toLowerCase()) ? `${site} - ${camName}` : camName;
+    const name = full.replace(/[<>:"/\\|?*\x00-\x1f]+/g, '_').trim().slice(0, 120) || 'camera';
     const base = `${name} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}${suffix}`;
     const dir = dirs().snapshotDir; fs.mkdirSync(dir, { recursive: true });
     let file = path.join(dir, `${base}.${ext}`);
@@ -372,17 +375,17 @@ function register(ctx) {
   h('record:stop', (_e, cameraId) => streams.stopRecord(cameraId));
   h('record:status', () => Object.fromEntries([...streams.records.entries()].map(([k, v]) => [k, { file: v.file, started: v.started }])));
   h('files:saveSnapshot', (_e, { cameraId, dataUrl, suffix, time }) => {
-    const { cam } = camInfo(cameraId);
+    const { cam, dev } = camInfo(cameraId);
     const m = /^data:image\/(\w+);base64,(.+)$/.exec(dataUrl);
     if (!m) throw new Error('Bad image data');
-    const file = snapFile(cam, time, m[1] === 'jpeg' ? 'jpg' : m[1], suffix);
+    const file = snapFile(cam, time, m[1] === 'jpeg' ? 'jpg' : m[1], suffix, dev);
     fs.writeFileSync(file, Buffer.from(m[2], 'base64'));
     return { file };
   });
   h('files:saveDeviceSnapshot', async (_e, { cameraId }) => {
-    const { cam, driver, channel } = camInfo(cameraId);
+    const { cam, dev, driver, channel } = camInfo(cameraId);
     const r = await driver.snapshot(channel, 'main');
-    const file = snapFile(cam, Date.now(), 'jpg', ' (device)');
+    const file = snapFile(cam, Date.now(), 'jpg', ' (device)', dev);
     fs.writeFileSync(file, r.data);
     return { file };
   });
